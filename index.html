@@ -50,52 +50,171 @@
 </head>
 <body class="bg-sky-50 text-slate-800 min-h-screen flex flex-col">
 
-    <header class="bg-white shadow-sm border-b border-sky-100 py-4 px-6 no-print">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-3">
+    <header class="bg-white shadow-sm border-b border-sky-100 py-3.5 px-4 sm:px-6 no-print">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-3">
+            <!-- LOGO & TITEL -->
+            <div class="flex items-center gap-3 shrink-0">
                 <div class="w-10 h-10 rounded-2xl bg-amber-400 flex items-center justify-center text-white shadow-md transform rotate-3">
                     <i class="fa-solid fa-graduation-cap text-xl"></i>
                 </div>
                 <div>
-                    <h1 class="text-2xl font-bold font-fredoka text-sky-900">Leskaart Generator</h1>
-                    <p class="text-xs text-sky-600 font-medium">Vakgroep Bewegingsonderwijs Almere</p>
+                    <h1 class="text-xl sm:text-2xl font-bold font-fredoka text-sky-900 leading-tight">Leskaart Generator</h1>
+                    <p class="text-[11px] text-sky-600 font-medium">Vakgroep Bewegingsonderwijs Almere</p>
                 </div>
             </div>
 
-            <!-- VASTE NAVIGATIEMENU BOVENIN -->
-            <div class="flex items-center bg-sky-100/70 p-1.5 rounded-2xl gap-1">
-                <button type="button" id="navGeneratorBtn" onclick="switchTab('generator')" class="px-4 py-2 text-sm font-bold font-fredoka rounded-xl transition bg-white text-sky-900 shadow-sm flex items-center gap-2">
+            <!-- VASTE NAVIGATIEMENU BOVENIN (ALLEEN ZICHTBAAR NA INLOGGEN) -->
+            <div id="navTabsContainer" class="hidden items-center bg-sky-100/70 p-1 rounded-2xl gap-1 shrink-0">
+                <button type="button" id="navGeneratorBtn" onclick="switchTab('generator')" class="px-3.5 py-1.5 text-sm font-bold font-fredoka rounded-xl transition bg-white text-sky-900 shadow-sm flex items-center gap-2 whitespace-nowrap">
                     <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i> Leskaart genereren
                 </button>
-                <button type="button" id="navLibraryBtn" onclick="switchTab('library')" class="px-4 py-2 text-sm font-bold font-fredoka rounded-xl transition text-slate-600 hover:text-sky-900 flex items-center gap-2">
+                <button type="button" id="navLibraryBtn" onclick="switchTab('library')" class="px-3.5 py-1.5 text-sm font-bold font-fredoka rounded-xl transition text-slate-600 hover:text-sky-900 flex items-center gap-2 whitespace-nowrap">
                     <i class="fa-solid fa-book-bookmark text-purple-500"></i> Bibliotheek
                 </button>
             </div>
 
-            <!-- RECHTER ACTIES -->
-            <div class="flex items-center gap-3">
-                <div id="generatorActions" class="flex items-center gap-3">
-                    <button type="button" onclick="resetForm()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-xl transition flex items-center gap-2">
+            <!-- RECHTER ACTIES (ALLES OP ÉÉN LIJN NAAST ELKAAR) -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div id="generatorActions" class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="resetForm()" class="px-3 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap">
                         <i class="fa-solid fa-rotate-right"></i> Leegmaken
                     </button>
-                    <!-- Dynamische Opslaan knoppen -->
-                    <div id="saveButtonsContainer" class="flex items-center gap-2">
-                        <button type="button" onclick="saveToLibrary()" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm rounded-2xl shadow-md transition flex items-center gap-2">
-                            <i class="fa-solid fa-bookmark"></i> Opslaan in bibliotheek
-                        </button>
+                    
+                    <!-- Dynamische Opslaan / Export knoppen afhankelijk van inlogstatus -->
+                    <div id="saveButtonsContainer" class="flex flex-wrap items-center gap-2">
+                        <!-- Wordt gevuld via JS -->
                     </div>
-                    <button type="button" onclick="downloadPDF()" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm rounded-2xl shadow-lg shadow-emerald-200 transition transform hover:-translate-y-0.5 flex items-center gap-2">
-                        <i class="fa-solid fa-file-pdf"></i> Download A4 PDF
+
+                    <button type="button" onclick="downloadPDF()" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-file-pdf"></i> Download PDF
                     </button>
                 </div>
-                <div id="libraryActions" class="hidden flex items-center gap-3">
-                    <button type="button" onclick="switchTab('generator')" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm rounded-2xl shadow-md transition flex items-center gap-2">
-                        <i class="fa-solid fa-plus"></i> Nieuwe leskaart maken
+
+                <div id="libraryActions" class="hidden flex items-center gap-2">
+                    <button type="button" onclick="switchTab('generator')" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-plus"></i> Nieuwe leskaart
                     </button>
                 </div>
+
+                <!-- INLOG / UITLOG KNOP -->
+                <button type="button" id="authToggleBtn" onclick="handleAuthButtonClick()" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50 text-slate-700 hover:text-sky-900 transition flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-right-to-bracket text-sky-600"></i> Inloggen
+                </button>
             </div>
         </div>
     </header>
+
+    <!-- POP-UP 1: DOWNLOAD JSON (5 TELLEN + WEGDRUKBAAR, VOOR IEMAND MET EEN BEETJE ICT-BASIS) -->
+    <div id="jsonDownloadToast" class="hidden fixed bottom-5 right-5 z-50 max-w-md w-full bg-white rounded-2xl shadow-2xl border-2 border-purple-200 p-4 sm:p-5 no-print">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-file-code"></i>
+                </div>
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <h4 class="font-fredoka text-base font-bold text-slate-800">JSON-bestand gedownload</h4>
+                        <span id="jsonToastCountdown" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">5s</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Bestand <strong id="jsonToastFilename" class="text-slate-800"></strong> is opgeslagen. Voeg dit JSON-bestand handmatig toe aan de losse bibliotheek (via het JSON-importveld van de bibliotheek of door het bestand in de betreffende bibliotheekmap te plaatsen).
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="closeJsonDownloadToast()" aria-label="Sluiten" class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center shrink-0 transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="mt-3 h-1 w-full bg-purple-100 rounded-full overflow-hidden">
+            <div id="jsonToastProgress" class="h-full bg-purple-600 transition-all duration-1000" style="width: 100%;"></div>
+        </div>
+    </div>
+
+    <!-- POP-UP 2: MAIL NAAR BEHEERDER (BLIJFT STAAN TOT HANDMATIG WEGKLIKKEN, VOOR MINDER ICT-VAARDIGEN) -->
+    <div id="emailAdminModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl border-2 border-sky-200 max-w-lg w-full p-6 sm:p-7 space-y-5">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-envelope-open-text"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold font-fredoka text-sky-900">Bestand gedownload &amp; mail geopend</h3>
+                        <p class="text-xs text-slate-500">Blijft open totdat je dit venster zelf sluit</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeEmailAdminModal()" aria-label="Sluiten" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+                <p>
+                    Het bestand <strong id="emailModalFilename" class="text-slate-900"></strong> is automatisch op je computer gedownload en er is een e-mail klaargezet naar <strong>i.vanloenen@asg.nl</strong>.
+                </p>
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
+                    <p class="font-bold text-sky-900">Zo voeg je het bestand toe aan je e-mail:</p>
+                    <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
+                        <li>Open op je computer de map <strong>Downloads</strong> (links in je Verkenner op Windows of Finder op Mac).</li>
+                        <li>Zoek het bestand <strong id="emailModalFilenameStep" class="text-slate-900"></strong> dat zojuist is binnengekomen.</li>
+                        <li>Sleep dit bestand in je openstaande e-mail (of klik op het <strong>paperclip-icoon / Bijlage toevoegen</strong>) en verstuur de mail naar de beheerder, zodat deze in de bibliotheek kan worden gezet.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="pt-1 flex justify-end">
+                <button type="button" onclick="closeEmailAdminModal()" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm rounded-xl shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-check"></i> Begrepen, sluiten
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- INLOG MODAL -->
+    <div id="loginModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl border border-sky-100 max-w-md w-full p-6 sm:p-8 space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold font-fredoka text-sky-900">Beheerder Inloggen</h3>
+                        <p class="text-xs text-slate-500">Toegang tot de bibliotheek</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeLoginModal()" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="loginForm" onsubmit="submitLogin(event)" class="space-y-4">
+                <div class="space-y-1.5">
+                    <label for="loginUsername" class="block text-sm font-bold text-slate-700 font-fredoka">Gebruikersnaam</label>
+                    <input type="text" id="loginUsername" required placeholder="Bijv. Beheerder" 
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition font-medium">
+                </div>
+                <div class="space-y-1.5">
+                    <label for="loginPassword" class="block text-sm font-bold text-slate-700 font-fredoka">Wachtwoord</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••••" 
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition font-medium">
+                </div>
+                
+                <p id="loginErrorMsg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                    <i class="fa-solid fa-circle-exclamation mr-1"></i> Onjuiste gebruikersnaam of wachtwoord.
+                </p>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                        Annuleren
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm rounded-xl shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-unlock"></i> Inloggen
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- TAB 1: GENERATOR ENVIRONMENT -->
     <main id="generatorView" class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -164,7 +283,7 @@
                     </select>
                 </div>
 
-                <!-- EXTRA LOGO INFORMATIEBALK MET VOORINGESTELDE GEBIEDEN -->
+                <!-- EXTRA LOGO INFORMATIEBALK MET AANGEPASTE VOORINGESTELDE GEBIEDEN -->
                 <div class="space-y-2 pt-2 border-t border-slate-100">
                     <label class="block text-sm font-bold text-slate-700 font-fredoka flex items-center gap-2">
                         <i class="fa-solid fa-children text-sky-500"></i> Extra logo informatiebalk <span class="text-xs font-normal text-slate-400">(Optioneel)</span>
@@ -172,10 +291,10 @@
                     
                     <select id="inputPresetLogo" onchange="handlePresetLogoChange(event)" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 outline-none transition font-semibold text-slate-700 bg-white">
                         <option value="">-- Kies een standaard gebied --</option>
-                        <option value="schoolplein">Schoolplein (schoolplein met speeltoestellen aan de school)</option>
-                        <option value="tipitent">Tipi tent (grote tipitent gemaakt van takken en hout)</option>
-                        <option value="brink">Brink (speelplek met een stuk fietspad, gras en een waterkraan)</option>
-                        <option value="speeltuin">Speeltuin (groot stuk met speeltoestellen in het zand)</option>
+                        <option value="schoolplein">Schoolplein</option>
+                        <option value="tipitent">Tipi tent</option>
+                        <option value="brink">Brink</option>
+                        <option value="speeltuin">Speeltuin</option>
                     </select>
 
                     <div class="flex items-center gap-2">
@@ -192,7 +311,7 @@
 
                 <!-- PLATTEGROND / AFBEELDING -->
                 <div class="space-y-1.5 pt-2 border-t border-slate-100">
-                    <label class="block text-sm font-bold text-slate-700 font-fredoka flex items-center gap-2">
+                    <label for="mapImageInput" class="block text-sm font-bold text-slate-700 font-fredoka flex items-center gap-2">
                         <span class="w-5 h-5 rounded-md bg-purple-500 text-white flex items-center justify-center text-xs">2</span>
                         Plattegrond / Afbeelding
                     </label>
@@ -256,9 +375,9 @@
                 <div class="space-y-4">
                     <!-- TOP HEADER -->
                     <div id="cardHeader" class="p-6 sm:p-7 rounded-2xl transition-colors duration-300 relative overflow-hidden bg-emerald-500 text-white border border-emerald-600">
-                        <div class="flex justify-between items-start gap-4 relative z-10">
+                        <div class="flex justify-between items-center gap-4 relative z-10">
                             <div class="flex-grow">
-                                <span id="cardBadge" class="inline-block px-3 py-1 bg-white/30 backdrop-blur-md rounded-full text-xs font-bold uppercase tracking-wider mb-2 font-fredoka text-slate-900 shadow-xs">
+                                <span id="cardBadge" class="inline-block px-3 py-1 bg-white/30 rounded-full text-xs font-bold uppercase tracking-wider mb-2 font-fredoka text-slate-900 shadow-xs">
                                     Samenwerken
                                 </span>
                                 <h3 id="previewTitle" class="text-2xl sm:text-4xl font-extrabold font-fredoka tracking-tight text-white leading-tight">
@@ -266,20 +385,20 @@
                                 </h3>
                             </div>
                             
-                            <!-- Groep, Deelnemers & Optioneel Logo -->
+                            <!-- Groep, Deelnemers & Optioneel Logo (Strak uitgelijnd + alle 3 blauw randje) -->
                             <div class="flex items-center gap-2.5 shrink-0">
-                                <div class="w-24 h-24 sm:w-28 sm:h-28 bg-white/95 backdrop-blur-md rounded-2xl p-2 shadow-xl flex flex-col items-center justify-center text-center border-2 border-sky-200 transform rotate-1 hover:rotate-0 transition">
+                                <div class="w-24 h-24 sm:w-28 sm:h-28 bg-white/95 rounded-2xl p-2 shadow-xl flex flex-col items-center justify-center text-center border-2 border-sky-200">
                                     <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-sky-600 font-fredoka">GROEP</span>
                                     <span id="previewGroupMain" class="font-fredoka text-2xl sm:text-3xl font-black text-slate-900 leading-none mt-1 px-1">Alle</span>
                                 </div>
 
-                                <div class="w-24 h-24 sm:w-28 sm:h-28 bg-white/95 backdrop-blur-md rounded-2xl p-2 shadow-xl flex flex-col items-center justify-center text-center border-2 border-sky-200 transform -rotate-1 hover:rotate-0 transition">
+                                <div class="w-24 h-24 sm:w-28 sm:h-28 bg-white/95 rounded-2xl p-2 shadow-xl flex flex-col items-center justify-center text-center border-2 border-sky-200">
                                     <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-sky-600 font-fredoka">DEELNEMERS</span>
                                     <span id="previewPlayersMain" class="font-fredoka text-3xl sm:text-4xl font-black text-slate-900 leading-none mt-1 px-1">4</span>
                                 </div>
 
-                                <!-- Logo container -->
-                                <div id="previewLogoContainer" class="hidden w-24 h-24 sm:w-28 sm:h-28 bg-white rounded-2xl p-1 shadow-lg items-center justify-center border border-slate-100 overflow-hidden">
+                                <!-- Logo / Locatie container met identieke styling en blauw randje -->
+                                <div id="previewLogoContainer" class="hidden w-24 h-24 sm:w-28 sm:h-28 bg-white/95 rounded-2xl p-2 shadow-xl flex-col items-center justify-center text-center border-2 border-sky-200 overflow-hidden">
                                     <!-- Geïnjecteerd logo of illustratie -->
                                 </div>
                             </div>
@@ -309,8 +428,8 @@
                                 </div>
                                 <h4 class="font-fredoka text-sm font-bold text-slate-800 tracking-wide">Spelregels</h4>
                             </div>
-                            <div id="previewRules" class="bg-amber-50/60 rounded-2xl p-3 border border-amber-100">
-                                <p class="text-slate-400 italic text-sm">Nog geen spelregels ingevoerd...</p>
+                            <div id="previewRules" class="bg-amber-50/60 rounded-2xl p-3.5 border border-amber-100">
+                                <p class="text-slate-400 italic text-sm sm:text-base">Nog geen spelregels ingevoerd...</p>
                             </div>
                         </div>
 
@@ -322,21 +441,21 @@
                                 </div>
                                 <h4 class="font-fredoka text-sm font-bold text-slate-800 tracking-wide">Materiaal</h4>
                             </div>
-                            <div id="previewMaterials" class="bg-emerald-50/60 rounded-2xl p-3 border border-emerald-100">
-                                <p class="text-slate-400 italic text-sm">Nog geen materiaal ingevoerd...</p>
+                            <div id="previewMaterials" class="bg-emerald-50/60 rounded-2xl p-3.5 border border-emerald-100">
+                                <p class="text-slate-400 italic text-sm sm:text-base">Nog geen materiaal ingevoerd...</p>
                             </div>
                         </div>
                     </div>
 
                     <!-- Tip Section -->
                     <div id="previewTipContainer" class="hidden space-y-1 shrink-0">
-                        <div class="bg-sky-100/70 border border-sky-200 rounded-2xl p-3 flex items-start gap-3">
-                            <div class="w-5 h-5 rounded-lg bg-sky-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        <div class="bg-sky-100/70 border border-sky-200 rounded-2xl p-3.5 flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-lg bg-sky-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                                 <i class="fa-solid fa-lightbulb text-xs"></i>
                             </div>
                             <div>
-                                <h5 class="font-fredoka text-xs font-bold uppercase tracking-wider text-sky-900 mb-0.5">Tip voor de leerkracht</h5>
-                                <p id="previewTip" class="text-xs text-sky-900 font-medium"></p>
+                                <h5 class="font-fredoka text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-900 mb-0.5">Tip voor de leerkracht</h5>
+                                <p id="previewTip" class="text-sm sm:text-base text-sky-900 font-medium leading-snug"></p>
                             </div>
                         </div>
                     </div>
@@ -353,7 +472,7 @@
 
     </main>
 
-    <!-- TAB 2: LIBRARY ENVIRONMENT (BIBLIOTHEEK) -->
+    <!-- TAB 2: LIBRARY ENVIRONMENT (BIBLIOTHEEK - ALLEEN ZICHTBAAR NA INLOGGEN) -->
     <main id="libraryView" class="hidden flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
         <div class="bg-white rounded-3xl shadow-xl shadow-sky-100 p-8 border border-sky-100 space-y-6">
             
@@ -425,18 +544,17 @@
         let selectedPresetLogo = '';
         let libraryItems = [];
         let editingLibraryIndex = null;
+        let isLoggedIn = false;
+        let pendingLibraryAccess = false;
+        let jsonToastTimer = null;
+        let jsonToastInterval = null;
 
+        // Vullende iconen met de specifieke aanpassingen
         const presetLogos = {
-            schoolplein: `<div class="flex flex-col items-center justify-center text-sky-700"><i class="fa-solid fa-school text-3xl"></i><span class="text-[9px] font-bold font-fredoka mt-0.5">Schoolplein</span></div>`,
-            tipitent: `<div class="flex flex-col items-center justify-center text-amber-700"><i class="fa-solid fa-campground text-3xl"></i><span class="text-[9px] font-bold font-fredoka mt-0.5">Tipi tent</span></div>`,
-            brink: `<div class="flex flex-col items-center justify-center text-emerald-700"><i class="fa-solid fa-faucet-drip text-3xl"></i><span class="text-[9px] font-bold font-fredoka mt-0.5">Brink</span></div>`,
-            speeltuin: `<div class="flex flex-col items-center justify-center text-orange-600"><i class="fa-solid fa-children text-3xl"></i><span class="text-[9px] font-bold font-fredoka mt-0.5">Speeltuin</span></div>`
-        };
-
-        window.onload = function() {
-            loadFromLocalStorage();
-            updatePreview();
-            updateSaveButtons();
+            schoolplein: `<div class="w-full h-full flex flex-col items-center justify-center text-sky-700"><i class="fa-solid fa-rocket text-4xl"></i><span class="text-[10px] font-bold font-fredoka mt-1.5">Schoolplein</span></div>`,
+            tipitent: `<div class="w-full h-full flex flex-col items-center justify-center text-emerald-600"><i class="fa-solid fa-campground text-4xl"></i><span class="text-[10px] font-bold font-fredoka mt-1.5">Tipi tent</span></div>`,
+            brink: `<div class="w-full h-full flex flex-col items-center justify-center text-blue-500"><i class="fa-solid fa-faucet-drip text-4xl"></i><span class="text-[10px] font-bold font-fredoka mt-1.5">Brink</span></div>`,
+            speeltuin: `<div class="w-full h-full flex flex-col items-center justify-center text-orange-600"><i class="fa-solid fa-sailboat text-4xl"></i><span class="text-[10px] font-bold font-fredoka mt-1.5">Speeltuin</span></div>`
         };
 
         const themes = {
@@ -448,7 +566,136 @@
             rood: { badge: 'Tegen elkaar', bg: 'bg-rose-500', text: 'text-white', border: 'border-rose-600' }
         };
 
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromLocalStorage();
+            updatePreview();
+            updateAuthUI();
+        });
+
+        // --- POP-UP BEHEER ---
+        function showJsonDownloadToast(filename) {
+            closeJsonDownloadToast();
+
+            const toast = document.getElementById('jsonDownloadToast');
+            const nameEl = document.getElementById('jsonToastFilename');
+            const countdownEl = document.getElementById('jsonToastCountdown');
+            const progressEl = document.getElementById('jsonToastProgress');
+
+            nameEl.innerText = filename;
+            let secondsLeft = 5;
+            countdownEl.innerText = `${secondsLeft}s`;
+            progressEl.style.transition = 'none';
+            progressEl.style.width = '100%';
+            toast.classList.remove('hidden');
+
+            setTimeout(() => {
+                progressEl.style.transition = 'width 5s linear';
+                progressEl.style.width = '0%';
+            }, 30);
+
+            jsonToastInterval = setInterval(() => {
+                secondsLeft -= 1;
+                if (secondsLeft > 0) {
+                    countdownEl.innerText = `${secondsLeft}s`;
+                }
+            }, 1000);
+
+            jsonToastTimer = setTimeout(() => {
+                closeJsonDownloadToast();
+            }, 5000);
+        }
+
+        function closeJsonDownloadToast() {
+            if (jsonToastTimer) {
+                clearTimeout(jsonToastTimer);
+                jsonToastTimer = null;
+            }
+            if (jsonToastInterval) {
+                clearInterval(jsonToastInterval);
+                jsonToastInterval = null;
+            }
+            document.getElementById('jsonDownloadToast').classList.add('hidden');
+        }
+
+        function openEmailAdminModal(filename) {
+            document.getElementById('emailModalFilename').innerText = filename;
+            document.getElementById('emailModalFilenameStep').innerText = filename;
+            document.getElementById('emailAdminModal').classList.remove('hidden');
+        }
+
+        function closeEmailAdminModal() {
+            document.getElementById('emailAdminModal').classList.add('hidden');
+        }
+
+        // --- AUTHENTICATIE LOGICA ---
+        function handleAuthButtonClick() {
+            if (isLoggedIn) {
+                isLoggedIn = false;
+                editingLibraryIndex = null;
+                updateAuthUI();
+                switchTab('generator');
+            } else {
+                pendingLibraryAccess = false;
+                openLoginModal();
+            }
+        }
+
+        function openLoginModal() {
+            document.getElementById('loginErrorMsg').classList.add('hidden');
+            document.getElementById('loginForm').reset();
+            document.getElementById('loginModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('loginUsername').focus(), 50);
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+            pendingLibraryAccess = false;
+        }
+
+        function submitLogin(event) {
+            event.preventDefault();
+            const user = document.getElementById('loginUsername').value.trim();
+            const pass = document.getElementById('loginPassword').value;
+
+            if (user === 'Beheerder' && pass === 'Gymleraar1!') {
+                isLoggedIn = true;
+                const goToLib = pendingLibraryAccess;
+                closeLoginModal();
+                updateAuthUI();
+                if (goToLib) {
+                    switchTab('library');
+                }
+            } else {
+                document.getElementById('loginErrorMsg').classList.remove('hidden');
+            }
+        }
+
+        function updateAuthUI() {
+            const authBtn = document.getElementById('authToggleBtn');
+            const navTabsContainer = document.getElementById('navTabsContainer');
+
+            if (isLoggedIn) {
+                authBtn.innerHTML = `<i class="fa-solid fa-right-from-bracket text-red-500"></i> Uitloggen`;
+                authBtn.className = 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 transition flex items-center gap-1.5 whitespace-nowrap';
+                navTabsContainer.classList.remove('hidden');
+                navTabsContainer.classList.add('flex');
+            } else {
+                authBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket text-sky-600"></i> Inloggen`;
+                authBtn.className = 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50 text-slate-700 hover:text-sky-900 transition flex items-center gap-1.5 whitespace-nowrap';
+                navTabsContainer.classList.add('hidden');
+                navTabsContainer.classList.remove('flex');
+            }
+
+            updateSaveButtons();
+        }
+
         function switchTab(tab) {
+            if (tab === 'library' && !isLoggedIn) {
+                pendingLibraryAccess = true;
+                openLoginModal();
+                return;
+            }
+
             const generatorView = document.getElementById('generatorView');
             const libraryView = document.getElementById('libraryView');
             const generatorActions = document.getElementById('generatorActions');
@@ -462,16 +709,16 @@
                 generatorActions.classList.remove('hidden');
                 libraryActions.classList.add('hidden');
 
-                navGeneratorBtn.className = 'px-4 py-2 text-sm font-bold font-fredoka rounded-xl transition bg-white text-sky-900 shadow-sm flex items-center gap-2';
-                navLibraryBtn.className = 'px-4 py-2 text-sm font-bold font-fredoka rounded-xl transition text-slate-600 hover:text-sky-900 flex items-center gap-2';
+                navGeneratorBtn.className = 'px-3.5 py-1.5 text-sm font-bold font-fredoka rounded-xl transition bg-white text-sky-900 shadow-sm flex items-center gap-2 whitespace-nowrap';
+                navLibraryBtn.className = 'px-3.5 py-1.5 text-sm font-bold font-fredoka rounded-xl transition text-slate-600 hover:text-sky-900 flex items-center gap-2 whitespace-nowrap';
             } else if (tab === 'library') {
                 generatorView.classList.add('hidden');
                 libraryView.classList.remove('hidden');
                 generatorActions.classList.add('hidden');
                 libraryActions.classList.remove('hidden');
 
-                navLibraryBtn.className = 'px-4 py-2 text-sm font-bold font-fredoka rounded-xl transition bg-white text-sky-900 shadow-sm flex items-center gap-2';
-                navGeneratorBtn.className = 'px-4 py-2 text-sm font-bold font-fredoka rounded-xl transition text-slate-600 hover:text-sky-900 flex items-center gap-2';
+                navLibraryBtn.className = 'px-3.5 py-1.5 text-sm font-bold font-fredoka rounded-xl transition bg-white text-sky-900 shadow-sm flex items-center gap-2 whitespace-nowrap';
+                navGeneratorBtn.className = 'px-3.5 py-1.5 text-sm font-bold font-fredoka rounded-xl transition text-slate-600 hover:text-sky-900 flex items-center gap-2 whitespace-nowrap';
                 renderLibrary();
             }
         }
@@ -496,7 +743,7 @@
                     document.getElementById('inputPresetLogo').value = '';
                     document.getElementById('clearLogoBtn').classList.remove('hidden');
                     updatePreview();
-                }
+                };
                 reader.readAsDataURL(file);
             }
         }
@@ -518,7 +765,7 @@
                     uploadedImageSrc = e.target.result;
                     document.getElementById('clearImgBtn').classList.remove('hidden');
                     updatePreview();
-                }
+                };
                 reader.readAsDataURL(file);
             }
         }
@@ -560,13 +807,13 @@
                 badge.className = 'inline-block px-3 py-1 bg-slate-900/10 rounded-full text-xs font-bold uppercase tracking-wider mb-2 font-fredoka text-slate-900';
                 previewTitleElem.className = 'text-2xl sm:text-4xl font-extrabold font-fredoka tracking-tight text-slate-900 leading-tight';
             } else {
-                badge.className = 'inline-block px-3 py-1 bg-white/25 backdrop-blur-sm rounded-full text-xs font-bold uppercase tracking-wider mb-2 font-fredoka text-white';
+                badge.className = 'inline-block px-3 py-1 bg-white/25 rounded-full text-xs font-bold uppercase tracking-wider mb-2 font-fredoka text-white';
                 previewTitleElem.className = 'text-2xl sm:text-4xl font-extrabold font-fredoka tracking-tight text-white leading-tight';
             }
 
             const logoContainer = document.getElementById('previewLogoContainer');
             if (uploadedLogoSrc) {
-                logoContainer.innerHTML = `<img src="${uploadedLogoSrc}" class="max-w-full max-h-full object-contain">`;
+                logoContainer.innerHTML = `<img src="${uploadedLogoSrc}" class="w-full h-full object-contain">`;
                 logoContainer.classList.remove('hidden');
                 logoContainer.classList.add('flex');
             } else if (selectedPresetLogo && presetLogos[selectedPresetLogo]) {
@@ -583,17 +830,17 @@
             const previewRules = document.getElementById('previewRules');
             if (rulesVal !== '') {
                 const rulesArray = rulesVal.split('\n').filter(r => r.trim() !== '');
-                let html = '<ol class="space-y-1.5">';
+                let html = '<ol class="space-y-2">';
                 rulesArray.forEach((rule, idx) => {
-                    html += `<li class="flex items-start gap-2 text-slate-700 font-medium text-xs sm:text-sm">
-                        <span class="w-5 h-5 rounded-lg bg-amber-500 text-white font-fredoka text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">${idx + 1}</span>
+                    html += `<li class="flex items-start gap-2.5 text-slate-700 font-medium text-sm sm:text-base leading-snug">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500 text-white font-fredoka text-xs sm:text-sm font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">${idx + 1}</span>
                         <span>${escapeHtml(rule)}</span>
                     </li>`;
                 });
                 html += '</ol>';
                 previewRules.innerHTML = html;
             } else {
-                previewRules.innerHTML = '<p class="text-slate-400 italic text-sm">Nog geen spelregels ingevoerd...</p>';
+                previewRules.innerHTML = '<p class="text-slate-400 italic text-sm sm:text-base">Nog geen spelregels ingevoerd...</p>';
             }
 
             const materialsVal = document.getElementById('inputMaterials').value.trim();
@@ -612,15 +859,15 @@
                         descriptionText = match[2];
                     }
 
-                    html += `<li class="flex items-center gap-2.5 text-slate-700 font-medium text-xs sm:text-sm bg-white/90 p-2 rounded-xl border border-emerald-100 shadow-sm">
-                        <span class="w-6 h-6 rounded-lg bg-emerald-500 text-white font-fredoka text-xs font-bold flex items-center justify-center shrink-0 shadow-sm">${badgeSymbol}</span>
+                    html += `<li class="flex items-center gap-2.5 text-slate-700 font-medium text-sm sm:text-base leading-snug bg-white/90 p-2 rounded-xl border border-emerald-100 shadow-sm">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-500 text-white font-fredoka text-xs sm:text-sm font-bold flex items-center justify-center shrink-0 shadow-sm">${badgeSymbol}</span>
                         <span>${escapeHtml(descriptionText)}</span>
                     </li>`;
                 });
                 html += '</ul>';
                 previewMaterials.innerHTML = html;
             } else {
-                previewMaterials.innerHTML = '<p class="text-slate-400 italic text-sm">Nog geen materiaal ingevoerd...</p>';
+                previewMaterials.innerHTML = '<p class="text-slate-400 italic text-sm sm:text-base">Nog geen materiaal ingevoerd...</p>';
             }
 
             const mapSection = document.getElementById('previewMapSection');
@@ -679,7 +926,52 @@
             };
         }
 
+        function triggerJsonFileDownload() {
+            const cardData = createCardDataObject();
+            const safeTitle = cardData.title.toLowerCase().replace(/[^a-z0-9]/g, '_') || 'leskaart';
+            const filename = `leskaart_${safeTitle}.json`;
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify([cardData], null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", filename);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+
+            return { cardData, filename };
+        }
+
+        // --- DOWNLOAD EN MAIL VOOR NIET-INGELOGDE GEBRUIKERS ---
+        function downloadCurrentCardJSON() {
+            const { filename } = triggerJsonFileDownload();
+            showJsonDownloadToast(filename);
+        }
+
+        function emailCurrentCardJSON() {
+            const { cardData, filename } = triggerJsonFileDownload();
+            openEmailAdminModal(filename);
+
+            const recipient = 'i.vanloenen@asg.nl';
+            const subject = encodeURIComponent(`Nieuwe leskaart: ${cardData.title} (Groep ${cardData.group})`);
+            const body = encodeURIComponent(
+                `Hallo Iwan,\n\n` +
+                `Hierbij stuur ik een nieuwe leskaart voor de bibliotheek:\n` +
+                `- Titel: ${cardData.title}\n` +
+                `- Werkvorm: ${cardData.theme}\n` +
+                `- Groep: ${cardData.group}\n` +
+                `- Deelnemers: ${cardData.players}\n\n` +
+                `**BELANGRIJK: VOEG ZELF NOG HET GEDOWNLOADE BESTAND "${filename}" ALS BIJLAGE TOE AAN DEZE E-MAIL VOORDAT JE VERSTUURT.**\n\n` +
+                `Met vriendelijke groet,`
+            );
+
+            setTimeout(() => {
+                window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
+            }, 300);
+        }
+
         function saveToLibrary() {
+            if (!isLoggedIn) return;
             const cardData = createCardDataObject();
 
             if (isDuplicate(cardData)) {
@@ -693,6 +985,7 @@
         }
 
         function updateExistingLibraryItem() {
+            if (!isLoggedIn) return;
             if (editingLibraryIndex === null || editingLibraryIndex >= libraryItems.length) {
                 alert('Geen bestaande kaart geselecteerd om te bijwerken.');
                 return;
@@ -719,20 +1012,33 @@
             const container = document.getElementById('saveButtonsContainer');
             const statusBadge = document.getElementById('editingStatusBadge');
 
+            if (!isLoggedIn) {
+                statusBadge.classList.add('hidden');
+                container.innerHTML = `
+                    <button type="button" onclick="downloadCurrentCardJSON()" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-file-code"></i> Download JSON
+                    </button>
+                    <button type="button" onclick="emailCurrentCardJSON()" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center gap-1.5 whitespace-nowrap" title="Downloadt het JSON-bestand en opent je e-mail naar i.vanloenen@asg.nl">
+                        <i class="fa-solid fa-paper-plane"></i> Mail naar beheerder
+                    </button>
+                `;
+                return;
+            }
+
             if (editingLibraryIndex !== null) {
                 statusBadge.classList.remove('hidden');
                 container.innerHTML = `
-                    <button type="button" onclick="updateExistingLibraryItem()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm rounded-2xl shadow-md transition flex items-center gap-2">
+                    <button type="button" onclick="updateExistingLibraryItem()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center gap-1.5 whitespace-nowrap">
                         <i class="fa-solid fa-floppy-disk"></i> Wijzigingen opslaan
                     </button>
-                    <button type="button" onclick="saveToLibrary()" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm rounded-2xl shadow-md transition flex items-center gap-2">
+                    <button type="button" onclick="saveToLibrary()" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center gap-1.5 whitespace-nowrap">
                         <i class="fa-solid fa-bookmark"></i> Opslaan als nieuw
                     </button>
                 `;
             } else {
                 statusBadge.classList.add('hidden');
                 container.innerHTML = `
-                    <button type="button" onclick="saveToLibrary()" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm rounded-2xl shadow-md transition flex items-center gap-2">
+                    <button type="button" onclick="saveToLibrary()" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center gap-1.5 whitespace-nowrap">
                         <i class="fa-solid fa-bookmark"></i> Opslaan in bibliotheek
                     </button>
                 `;
@@ -781,7 +1087,7 @@
                         </div>
                         <div class="space-y-1">
                             <h3 class="text-lg font-bold font-fredoka text-slate-700">Geen opgeslagen leskaarten gevonden</h3>
-                            <p class="text-sm text-slate-400 max-w-md mx-auto">Sla een gemaakte leskaart op in de generator om deze hier terug te zien.</p>
+                            <p class="text-sm text-slate-400 max-w-md mx-auto">Sla een gemaakte leskaart op in de generator of importeer een JSON-bestand.</p>
                         </div>
                     </div>`;
                 return;
